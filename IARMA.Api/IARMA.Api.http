@@ -1,0 +1,6 @@
+@IARMA.Api_HostAddress = http://localhost:5213
+
+GET {{IARMA.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

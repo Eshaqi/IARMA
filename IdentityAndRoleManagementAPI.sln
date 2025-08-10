@@ -1,0 +1,54 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IARMA.Api", "IARMA.Api\IARMA.Api.csproj", "{3CDD7F34-AC38-46CB-A449-CA60E8A2FB0D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IARMA.Application", "IARMA.Application\IARMA.Application.csproj", "{AA10015E-C174-46E6-9C3F-62AD85ED996D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IARMA.Domain", "IARMA.Domain\IARMA.Domain.csproj", "{7B5052C1-9EAB-4B00-8E10-0B5F1478507E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IARMA.Infrastructure", "IARMA.Infrastructure\IARMA.Infrastructure.csproj", "{E059BFD6-81AA-41D2-AD34-5E5D28E8EFD3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IARMA.Persistence", "IARMA.Persistence\IARMA.Persistence.csproj", "{8B4D426D-1525-4E44-B5F6-670D72A53FFF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		README.md = README.md
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3CDD7F34-AC38-46CB-A449-CA60E8A2FB0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CDD7F34-AC38-46CB-A449-CA60E8A2FB0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CDD7F34-AC38-46CB-A449-CA60E8A2FB0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CDD7F34-AC38-46CB-A449-CA60E8A2FB0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AA10015E-C174-46E6-9C3F-62AD85ED996D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA10015E-C174-46E6-9C3F-62AD85ED996D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA10015E-C174-46E6-9C3F-62AD85ED996D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA10015E-C174-46E6-9C3F-62AD85ED996D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B5052C1-9EAB-4B00-8E10-0B5F1478507E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B5052C1-9EAB-4B00-8E10-0B5F1478507E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B5052C1-9EAB-4B00-8E10-0B5F1478507E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B5052C1-9EAB-4B00-8E10-0B5F1478507E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E059BFD6-81AA-41D2-AD34-5E5D28E8EFD3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E059BFD6-81AA-41D2-AD34-5E5D28E8EFD3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E059BFD6-81AA-41D2-AD34-5E5D28E8EFD3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E059BFD6-81AA-41D2-AD34-5E5D28E8EFD3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B4D426D-1525-4E44-B5F6-670D72A53FFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B4D426D-1525-4E44-B5F6-670D72A53FFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B4D426D-1525-4E44-B5F6-670D72A53FFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B4D426D-1525-4E44-B5F6-670D72A53FFF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {CA4AABF4-BF3A-4B46-BD25-07CE98712E21}
+	EndGlobalSection
+EndGlobal
