@@ -1,6 +1,14 @@
 using IARMA.Api.Middleware;
+using IARMA.Application;
+using IARMA.Infrastructure;
+using IARMA.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+//Add services from projects
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure();
+builder.Services.AddPersistence(builder.Configuration);
 
 // Add services to the container.
 
