@@ -7,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 //Add services from projects
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 
 // Add services to the container.
