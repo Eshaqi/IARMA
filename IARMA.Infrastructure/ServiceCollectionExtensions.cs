@@ -12,7 +12,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         //Bind JWT Settings
-        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName);
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
         //Register JWT Token Generator
         services.AddScoped<IJWTTokenGenerator, JwtTokenGenerator>();
