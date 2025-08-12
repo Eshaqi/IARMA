@@ -1,3 +1,4 @@
+using IARMA.Api.Extensions;
 using IARMA.Api.Middleware;
 using IARMA.Application;
 using IARMA.Infrastructure;
@@ -51,6 +52,9 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+//Seed DB
+await app.SeedDataBaseAsync();
 
 // Middleware
 if (app.Environment.IsDevelopment())
