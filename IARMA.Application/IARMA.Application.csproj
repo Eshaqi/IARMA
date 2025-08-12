@@ -23,4 +23,8 @@
     <ProjectReference Include="..\IARMA.Domain\IARMA.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Users\Queries\" />
+  </ItemGroup>
+
 </Project>

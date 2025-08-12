@@ -362,4 +362,8 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /IARMA.Api/appsettings.json
+<<<<<<< HEAD
 /IARMA.Api/wwwroot/profile-images/45cf9d46-d04f-461f-b14a-7aa5e726a753.jpg
+=======
+/IARMA.Api/wwwroot/profile-images
+>>>>>>> 5944e0cb7f54b146f239c72162a03a8f6745e2e5
