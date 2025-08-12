@@ -23,13 +23,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\IARMA.Application\IARMA.Application.csproj" />
     <ProjectReference Include="..\IARMA.Infrastructure\IARMA.Infrastructure.csproj" />
     <ProjectReference Include="..\IARMA.Persistence\IARMA.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\profile-images\" />
   </ItemGroup>
 
 </Project>
