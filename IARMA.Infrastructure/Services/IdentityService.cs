@@ -1,12 +1,15 @@
 ﻿
 using AutoMapper;
+using IARMA.Application.Common.Exceptions;
 using IARMA.Application.Common.Interfaces;
 using IARMA.Application.DTOs;
-using IARMA.Application.Features.Users.Commands;
+using IARMA.Application.Features.Users.Commands.Create;
+using IARMA.Application.Features.Users.Commands.Update;
 using IARMA.Domain.Identity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace IARMA.Infrastructure.Services;
 
@@ -16,13 +19,15 @@ public class IdentityService : IIdentityService
     private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly IImageService _imageService;
     private readonly IMapper _mapper;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public IdentityService(IImageService imageService, UserManager<ApplicationUser> userManager, IMapper mapper, RoleManager<ApplicationRole> roleManager)
+    public IdentityService(IImageService imageService, UserManager<ApplicationUser> userManager, IMapper mapper, RoleManager<ApplicationRole> roleManager, IHttpContextAccessor httpContextAccessor)
     {
         _imageService = imageService;
         _userManager = userManager;
         _mapper = mapper;
         _roleManager = roleManager;
+        _httpContextAccessor = httpContextAccessor;
     }
 
 
@@ -46,6 +51,7 @@ public class IdentityService : IIdentityService
 
         // Map command to user entity
         var user = _mapper.Map<ApplicationUser>(request);
+        user.UserName = request.Email;
         user.ProfileImage = profileImage;
         user.EmailConfirmed = true;
 
@@ -64,6 +70,7 @@ public class IdentityService : IIdentityService
             await _userManager.AddToRoleAsync(user, "User");
 
         }
+        // Retrieve roles for DTO
         var roles = await _userManager.GetRolesAsync(user);
 
         // Map to DTO
@@ -73,10 +80,113 @@ public class IdentityService : IIdentityService
         return userDto;
     }
 
+    public async Task<UserDto> UpdateUserAsync(UpdateUserCommand request, CancellationToken cancellationToken = default)
+    {
+        //Get current user ID
+        var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if(string.IsNullOrEmpty(currentUserId))
+        {
+            throw new UnauthorizedAccessException("User is not authenticated");
+        }
+
+        //Load the user
+        var updateUser = await _userManager.FindByIdAsync(currentUserId);
+        if(updateUser == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+
+        // Handle email + username change
+        if(!string.IsNullOrWhiteSpace(request.Email) && !string.Equals(request.Email, updateUser.Email, StringComparison.OrdinalIgnoreCase))
+        {
+            await HandleEmailChangeAsync(updateUser, request.Email);
+            updateUser.UserName = request.Email;
+        }
+
+        // store old image path before mapping
+        var oldImagePath = updateUser.ProfileImage;
+
+        _mapper.Map(request, updateUser, opts =>
+        {
+            opts.Items["IgnoreProfileImage"] = true;
+        });
+
+        // Handle profile image update
+        if(request.ProfileImage != null && request.ProfileImage.Length > 0)
+        {
+           
+
+            await using var stream = request.ProfileImage.OpenReadStream();
+            var resizedBytes = await _imageService.ResizeImageAsync(stream);
+            var newImagePath = await _imageService.SaveResizedImageAsync(
+                resizedBytes,
+                "profile-images",
+                Path.GetExtension(request.ProfileImage.FileName),
+                cancellationToken
+            );
+            
+            // delete old image if new one is successfully saved
+            updateUser.ProfileImage = newImagePath;
+
+            if(!string.IsNullOrEmpty(oldImagePath))
+            {
+                await _imageService.DeleteImageAsync(oldImagePath);
+            }
+        }
+
+        //Persist changes
+        var result = await _userManager.UpdateAsync(updateUser);
+        if(!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new ApplicationException($"Update failed {errors}");
+        }
+
+        var roles = await _userManager.GetRolesAsync(updateUser);
+        var updateUserDto = _mapper.Map<UserDto>(updateUser);
+        updateUserDto.Roles = roles;
+
+        return updateUserDto;
+    }
+
+    public async Task HandleEmailChangeAsync(ApplicationUser user, string newEmail)
+    {
+        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (!await IsEmailUnique(newEmail))
+        {
+            throw new ApplicationException("Email is already in use");
+        }
+
+        var token = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail);
+        var result = await _userManager.ChangeEmailAsync(user, newEmail, token);
+
+        if(!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
+            throw new ApplicationException($"Email update failed: {errors}");
+        }
+
+        user.UserName = newEmail;
+        var usernameResult = await _userManager.UpdateAsync(user);
+
+        if(!usernameResult.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
+            throw new ApplicationException($"Username update failed: {errors}");
+        }
+       
+    }
+
     public async Task<bool> IsEmailUnique(string email)
     {
         var normalizedEmail = _userManager.NormalizeEmail(email);
         var user = await _userManager.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail);
         return user == null;
     }
+
+    
 }

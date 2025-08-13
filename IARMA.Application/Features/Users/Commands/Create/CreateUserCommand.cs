@@ -3,7 +3,7 @@ using IARMA.Application.DTOs;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
-namespace IARMA.Application.Features.Users.Commands;
+namespace IARMA.Application.Features.Users.Commands.Create;
 
 public class CreateUserCommand : IRequest<UserDto>
 {

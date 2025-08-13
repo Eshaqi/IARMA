@@ -1,7 +1,8 @@
 ﻿
 using AutoMapper;
 using IARMA.Application.DTOs;
-using IARMA.Application.Features.Users.Commands;
+using IARMA.Application.Features.Users.Commands.Create;
+using IARMA.Application.Features.Users.Commands.Update;
 using IARMA.Domain.Identity;
 
 namespace IARMA.Infrastructure.Mapping;
@@ -24,5 +25,8 @@ public class UserProfile : Profile
         CreateMap<CreateUserCommand, ApplicationUser>()
             .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
             .ForMember(dest => dest.ProfileImage, opt => opt.Ignore());
+
+        CreateMap<UpdateUserCommand, ApplicationUser>()
+            .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
     }
 }

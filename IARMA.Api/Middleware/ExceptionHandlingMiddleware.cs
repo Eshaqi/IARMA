@@ -21,7 +21,15 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
-        catch(NotFoundException ex)
+        catch (BadRequestException ex)
+        {
+            _logger.LogWarning(ex, "Bad request exception");
+            if (!context.Response.HasStarted)
+            {
+                await HandleExceptionAsync(context, ex.Message, StatusCodes.Status400BadRequest);
+            }
+        }
+        catch (NotFoundException ex)
         {
             _logger.LogWarning(ex, "Not found");
             if (!context.Response.HasStarted)

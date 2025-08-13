@@ -1,7 +1,7 @@
 ﻿
 using FluentValidation;
 
-namespace IARMA.Application.Features.Users.Commands;
+namespace IARMA.Application.Features.Users.Commands.Create;
 
 public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
