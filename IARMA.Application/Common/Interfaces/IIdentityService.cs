@@ -10,6 +10,7 @@ public interface IIdentityService
 {
     Task<UserDto> CreateUserAsync(CreateUserCommand request, CancellationToken cancellationToken = default);
     Task<UserDto> UpdateUserAsync(UpdateUserCommand request, CancellationToken cancellationToken = default);
+    Task<bool> DeleteUserAsync();
     Task HandleEmailChangeAsync(ApplicationUser user, string newEmail);
     Task<bool> IsEmailUnique(string email);
 }

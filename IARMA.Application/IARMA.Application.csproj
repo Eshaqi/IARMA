@@ -6,6 +6,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Features\Users\Queries\**" />
+    <EmbeddedResource Remove="Features\Users\Queries\**" />
+    <None Remove="Features\Users\Queries\**" />
+  </ItemGroup>
+
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 	</ItemGroup>
@@ -21,10 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IARMA.Domain\IARMA.Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Features\Users\Queries\" />
   </ItemGroup>
 
 </Project>

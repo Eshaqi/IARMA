@@ -1,11 +1,13 @@
 ﻿using IARMA.Application.Features.Users.Commands.Create;
+using IARMA.Application.Features.Users.Commands.Delete;
 using IARMA.Application.Features.Users.Commands.Update;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IARMA.Api.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/user")]
 [ApiController]
 public class UserController : ControllerBase
 {
@@ -16,21 +18,26 @@ public class UserController : ControllerBase
         _mediator = mediator;
     }
 
-    [HttpPost("sign-up")]
-    [Consumes("multipart/form-data")]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<IActionResult> Create([FromForm] CreateUserCommand command, CancellationToken cancellationToken)
-    {
-        var result = await _mediator.Send(command, cancellationToken);
-        return Ok(result);
-    }
-
     [HttpPut("edit")]
+    [Authorize]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update([FromForm] UpdateUserCommand command)
     {
         var result = await _mediator.Send(command);
         return Ok(result);
+    }
+
+    [HttpDelete("delete")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteUser()
+    {
+        var success = await _mediator.Send(new DeleteUserCommand());
+        if (!success) return BadRequest("Failed to delete user");
+        return NoContent();
     }
 }

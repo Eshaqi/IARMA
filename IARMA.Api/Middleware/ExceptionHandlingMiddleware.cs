@@ -29,6 +29,14 @@ public class ExceptionHandlingMiddleware
                 await HandleExceptionAsync(context, ex.Message, StatusCodes.Status400BadRequest);
             }
         }
+        catch (ForbiddenOperationException ex)
+        {
+            _logger.LogWarning(ex, "Forbidden operation");
+            if (!context.Response.HasStarted)
+            {
+                await HandleExceptionAsync(context, ex.Message, StatusCodes.Status403Forbidden);
+            }
+        }
         catch (NotFoundException ex)
         {
             _logger.LogWarning(ex, "Not found");

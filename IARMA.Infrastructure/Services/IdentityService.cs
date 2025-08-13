@@ -188,5 +188,32 @@ public class IdentityService : IIdentityService
         return user == null;
     }
 
-    
+    public async Task<bool> DeleteUserAsync()
+    {
+        //Get current user ID
+        var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(currentUserId))
+        {
+            throw new UnauthorizedAccessException("User is not authenticated");
+        }
+
+        //Load the user
+        var deleteUser = await _userManager.FindByIdAsync(currentUserId);
+        if (deleteUser == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+
+        if (deleteUser.Email == "system@example.com" || deleteUser.Email == "admin@example.com")
+        {
+            throw new ForbiddenOperationException("You can not delete system or admin user");
+        }
+        if (deleteUser.ProfileImage != null)
+        {
+            await _imageService.DeleteImageAsync(deleteUser.ProfileImage);
+        }
+
+        var result = await _userManager.DeleteAsync(deleteUser);
+        return result.Succeeded;
+    }
 }
