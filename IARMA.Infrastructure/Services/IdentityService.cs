@@ -70,12 +70,10 @@ public class IdentityService : IIdentityService
             await _userManager.AddToRoleAsync(user, "User");
 
         }
-        // Retrieve roles for DTO
-        var roles = await _userManager.GetRolesAsync(user);
 
         // Map to DTO
         var userDto = _mapper.Map<UserDto>(user);
-        userDto.Roles = roles;
+ 
 
         return userDto;
     }
@@ -142,50 +140,30 @@ public class IdentityService : IIdentityService
             throw new ApplicationException($"Update failed {errors}");
         }
 
-        var roles = await _userManager.GetRolesAsync(updateUser);
         var updateUserDto = _mapper.Map<UserDto>(updateUser);
-        updateUserDto.Roles = roles;
-
+     
         return updateUserDto;
     }
 
-    public async Task HandleEmailChangeAsync(ApplicationUser user, string newEmail)
+    public async Task<UserDto> GetUserDetailsAsync()
     {
-        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
+        //Get current user ID
+        var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(currentUserId))
         {
-            return;
+            throw new UnauthorizedAccessException("User is not authenticated");
         }
 
-        if (!await IsEmailUnique(newEmail))
+        //Load the user
+        var user = await _userManager.FindByIdAsync(currentUserId);
+        if (user == null)
         {
-            throw new ApplicationException("Email is already in use");
+            throw new NotFoundException("User not found");
         }
 
-        var token = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail);
-        var result = await _userManager.ChangeEmailAsync(user, newEmail, token);
-
-        if(!result.Succeeded)
-        {
-            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
-            throw new ApplicationException($"Email update failed: {errors}");
-        }
-
-        user.UserName = newEmail;
-        var usernameResult = await _userManager.UpdateAsync(user);
-
-        if(!usernameResult.Succeeded)
-        {
-            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
-            throw new ApplicationException($"Username update failed: {errors}");
-        }
-       
-    }
-
-    public async Task<bool> IsEmailUnique(string email)
-    {
-        var normalizedEmail = _userManager.NormalizeEmail(email);
-        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail);
-        return user == null;
+        var userDetailsDto = _mapper.Map<UserDto>(user);
+    
+        return userDetailsDto;
     }
 
     public async Task<bool> DeleteUserAsync()
@@ -216,4 +194,61 @@ public class IdentityService : IIdentityService
         var result = await _userManager.DeleteAsync(deleteUser);
         return result.Succeeded;
     }
+
+    public async Task<bool> IsEmailUnique(string email)
+    {
+        var normalizedEmail = _userManager.NormalizeEmail(email);
+        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail);
+        return user == null;
+    }
+
+    public async Task<string> GetUserIdAsync(string userName)
+    {
+        var user = await _userManager.Users.FirstOrDefaultAsync(x=> x.UserName == userName);
+        if (user == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+        return await _userManager.GetUserIdAsync(user);
+    }
+
+    public async Task<bool> IsUniqueUserName(string userName)
+    {
+        var normalizedUserName = userName.Trim().ToLower();
+        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUserName.ToUpper());
+        return user == null;
+    }
+
+    public async Task HandleEmailChangeAsync(ApplicationUser user, string newEmail)
+    {
+        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (!await IsEmailUnique(newEmail))
+        {
+            throw new ApplicationException("Email is already in use");
+        }
+
+        var token = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail);
+        var result = await _userManager.ChangeEmailAsync(user, newEmail, token);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
+            throw new ApplicationException($"Email update failed: {errors}");
+        }
+
+        user.UserName = newEmail;
+        var usernameResult = await _userManager.UpdateAsync(user);
+
+        if (!usernameResult.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
+            throw new ApplicationException($"Username update failed: {errors}");
+        }
+
+    }
+
 }
