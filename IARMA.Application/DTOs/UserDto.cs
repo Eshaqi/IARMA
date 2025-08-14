@@ -9,8 +9,6 @@ public class UserDto
     public string UserName { get; set; } = default!;
     public string Email { get; set; } = default!;
     public string PhoneNumber { get; set; } = default!;
-    public IList<string> Roles { get; set; } = new List<string>();
-
     public string? ProfileImage { get; set; }
 
     public string? Address { get; set; }
