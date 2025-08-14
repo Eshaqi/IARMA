@@ -38,24 +38,4 @@ public class AdminUserService : IAdminUserService
         return usersDto;
     }
 
-    public async Task<string> GetUserIdAsync(string userName)
-    {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
-        if (user == null)
-        {
-            throw new NotFoundException("User not found");
-        }
-        return user.Id;
-    }
-
-    public async Task<string> GetUserNameAsync(string userId)
-    {
-        
-        var user = await _userManager.FindByIdAsync(userId);
-        if (user == null)
-        {
-            throw new NotFoundException($"User with ID '{userId}' not found.");
-        }
-        return user.UserName!;
-    }
 }

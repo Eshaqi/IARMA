@@ -12,7 +12,5 @@ public interface IIdentityService
     Task<UserDto> UpdateUserAsync(UpdateUserCommand request, CancellationToken cancellationToken = default);
     Task<UserDto> GetUserDetailsAsync();
     Task<bool> DeleteUserAsync();
-    Task HandleEmailChangeAsync(ApplicationUser user, string newEmail);
-    Task<bool> IsEmailUnique(string email);
-    Task<bool> IsUniqueUserName(string userName);
+   
 }
