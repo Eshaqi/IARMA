@@ -202,16 +202,6 @@ public class IdentityService : IIdentityService
         return user == null;
     }
 
-    public async Task<string> GetUserIdAsync(string userName)
-    {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x=> x.UserName == userName);
-        if (user == null)
-        {
-            throw new NotFoundException("User not found");
-        }
-        return await _userManager.GetUserIdAsync(user);
-    }
-
     public async Task<bool> IsUniqueUserName(string userName)
     {
         var normalizedUserName = userName.Trim().ToLower();

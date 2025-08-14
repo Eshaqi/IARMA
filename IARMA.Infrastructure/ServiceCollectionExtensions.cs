@@ -70,7 +70,9 @@ public static class ServiceCollectionExtensions
                 // ---- End of event block
             });
 
+
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<ILoginService, LoginService>();
         services.AddScoped<IRolesService, RolesService>();
         services.AddScoped<IImageService, ImageService>();
@@ -78,6 +80,7 @@ public static class ServiceCollectionExtensions
         services.AddAutoMapper(cfg =>
         {
             cfg.AddProfile<UserProfile>();
+            cfg.AddProfile<AdminUserProfile>();
         });
 
         return services;
