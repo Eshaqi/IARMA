@@ -61,9 +61,9 @@ public class HelperService : IHelperService
         }
     }
 
-    public async Task<string> GetUserIdAsync(string userName)
+    public async Task<string> GetUserIdAsync(string userId)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
         if (user == null)
         {
             throw new NotFoundException("User not found");
