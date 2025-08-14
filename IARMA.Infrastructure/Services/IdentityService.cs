@@ -20,20 +20,22 @@ public class IdentityService : IIdentityService
     private readonly IImageService _imageService;
     private readonly IMapper _mapper;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IHelperService _helperService;
 
-    public IdentityService(IImageService imageService, UserManager<ApplicationUser> userManager, IMapper mapper, RoleManager<ApplicationRole> roleManager, IHttpContextAccessor httpContextAccessor)
+    public IdentityService(IImageService imageService, UserManager<ApplicationUser> userManager, IMapper mapper, RoleManager<ApplicationRole> roleManager, IHttpContextAccessor httpContextAccessor, IHelperService helperService)
     {
         _imageService = imageService;
         _userManager = userManager;
         _mapper = mapper;
         _roleManager = roleManager;
         _httpContextAccessor = httpContextAccessor;
+        _helperService = helperService;
     }
 
 
     public async Task<UserDto> CreateUserAsync(CreateUserCommand request, CancellationToken cancellationToken = default)
     {
-        if (!await IsEmailUnique(request.Email))
+        if (!await _helperService.IsEmailUnique(request.Email))
         {
             throw new ApplicationException("Email is already in use");
         }
@@ -97,7 +99,7 @@ public class IdentityService : IIdentityService
         // Handle email + username change
         if(!string.IsNullOrWhiteSpace(request.Email) && !string.Equals(request.Email, updateUser.Email, StringComparison.OrdinalIgnoreCase))
         {
-            await HandleEmailChangeAsync(updateUser, request.Email);
+            await _helperService.HandleEmailChangeAsync(updateUser, request.Email);
             updateUser.UserName = request.Email;
         }
 
@@ -193,52 +195,6 @@ public class IdentityService : IIdentityService
 
         var result = await _userManager.DeleteAsync(deleteUser);
         return result.Succeeded;
-    }
-
-    public async Task<bool> IsEmailUnique(string email)
-    {
-        var normalizedEmail = _userManager.NormalizeEmail(email);
-        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail);
-        return user == null;
-    }
-
-    public async Task<bool> IsUniqueUserName(string userName)
-    {
-        var normalizedUserName = userName.Trim().ToLower();
-        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUserName.ToUpper());
-        return user == null;
-    }
-
-    public async Task HandleEmailChangeAsync(ApplicationUser user, string newEmail)
-    {
-        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        if (!await IsEmailUnique(newEmail))
-        {
-            throw new ApplicationException("Email is already in use");
-        }
-
-        var token = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail);
-        var result = await _userManager.ChangeEmailAsync(user, newEmail, token);
-
-        if (!result.Succeeded)
-        {
-            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
-            throw new ApplicationException($"Email update failed: {errors}");
-        }
-
-        user.UserName = newEmail;
-        var usernameResult = await _userManager.UpdateAsync(user);
-
-        if (!usernameResult.Succeeded)
-        {
-            var errors = string.Join(", ", result.Errors.Select(_e => _e.Description));
-            throw new ApplicationException($"Username update failed: {errors}");
-        }
-
     }
 
 }
