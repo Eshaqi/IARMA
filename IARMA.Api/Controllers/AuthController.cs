@@ -1,8 +1,7 @@
 ﻿using IARMA.Application.DTOs;
+using IARMA.Application.Features.Auth;
 using IARMA.Application.Features.Users.Commands.Create;
-using IARMA.Application.Features.Users.Commands.Login;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IARMA.Api.Controllers;
@@ -27,10 +26,11 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
-    [HttpPost("login")]
+    [HttpPost("sign-in")]
     [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Login([FromBody] LoginCommand command)
+    public async Task<IActionResult> Login([FromBody] SignInCommand command)
     {
         return Ok(await _mediator.Send(command));
     }
+
 }
