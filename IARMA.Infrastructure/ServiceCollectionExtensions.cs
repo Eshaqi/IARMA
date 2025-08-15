@@ -74,7 +74,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IHelperService, HelperService>();
-        services.AddScoped<ILoginService, LoginService>();
+        services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IRolesService, RolesService>();
         services.AddScoped<IImageService, ImageService>();
 
