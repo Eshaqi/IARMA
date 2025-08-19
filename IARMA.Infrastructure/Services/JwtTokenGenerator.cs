@@ -31,7 +31,7 @@ public class JwtTokenGenerator : IJWTTokenGenerator
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
             new Claim(ClaimTypes.Name, userDetails.UserName),
-            new Claim("UserId", userDetails.UserId)
+            new Claim(ClaimTypes.NameIdentifier, userDetails.UserId)
         };
 
         claims.AddRange(userDetails.Roles.Select(role => new Claim(ClaimTypes.Role, role)));

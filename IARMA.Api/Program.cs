@@ -2,7 +2,14 @@ using IARMA.Api.Extensions;
 using IARMA.Api.Middleware;
 using IARMA.Application;
 using IARMA.Infrastructure;
+using IARMA.Infrastructure.Authentication;
 using IARMA.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Net;
+using System.Text.Json;
+using System.Text;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +19,53 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 
 // Add services to the container.
+// Add Authentication
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    var jwtConfig = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>();
 
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtConfig?.Issuer,
+        ValidAudience = jwtConfig?.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtConfig!.Secret)),
+        ClockSkew = TimeSpan.Zero
+    };
+    options.MapInboundClaims = false;
+
+    // ----- Add this Event block
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = async context =>
+        {
+            // This is invoked for 401 unauthorized response
+            context.HandleResponse();
+            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+            context.Response.ContentType = "application/json";
+            var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid token is missing or invalid");
+            await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
+        },
+        OnForbidden = async context =>
+        {
+            // This is invoked for 403 Forbidden response (when authenticated bit not authorized)
+            context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+            context.Response.ContentType = "application/json";
+            var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid access token is missing or invalid");
+            await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
+        }
+
+    };
+    // ---- End of event block
+});
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
