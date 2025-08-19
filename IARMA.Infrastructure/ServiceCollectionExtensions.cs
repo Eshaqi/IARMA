@@ -24,51 +24,53 @@ public static class ServiceCollectionExtensions
         //Register JWT Token Generator
         services.AddScoped<IJWTTokenGenerator, JwtTokenGenerator>();
 
-        // Add Authentication
-        services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-            .AddJwtBearer(options =>
-            {
-                var jwtConfig = configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>();
+        //// Add Authentication
+        //services.AddAuthentication(options =>
+        //{
+        //    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        //    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        //})
+        //    .AddJwtBearer(options =>
+        //    {
+        //        var jwtConfig = configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>();
 
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtConfig?.Issuer,
-                    ValidAudience = jwtConfig?.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtConfig!.Secret))
-                };
+        //        options.TokenValidationParameters = new TokenValidationParameters
+        //        {
+        //            ValidateIssuer = true,
+        //            ValidateAudience = true,
+        //            ValidateLifetime = true,
+        //            ValidateIssuerSigningKey = true,
+        //            ValidIssuer = jwtConfig?.Issuer,
+        //            ValidAudience = jwtConfig?.Audience,
+        //            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtConfig!.Secret)),
+        //            ClockSkew = TimeSpan.Zero
+        //        };
+        //        options.MapInboundClaims = false;
 
-                // ----- Add this Event block
-                options.Events = new JwtBearerEvents
-                {
-                    OnChallenge = async context =>
-                    {
-                        // This is invoked for 401 unauthorized response
-                        context.HandleResponse();
-                        context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                        context.Response.ContentType = "application/json";
-                        var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid token is missing or invalid");
-                        await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
-                    },
-                    OnForbidden = async context =>
-                    {
-                        // This is invoked for 403 Forbidden response (when authenticated bit not authorized)
-                        context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
-                        context.Response.ContentType = "application/json";
-                        var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid access token is missing or invalid");
-                        await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
-                    }
+        //        // ----- Add this Event block
+        //        options.Events = new JwtBearerEvents
+        //        {
+        //            OnChallenge = async context =>
+        //            {
+        //                // This is invoked for 401 unauthorized response
+        //                context.HandleResponse();
+        //                context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+        //                context.Response.ContentType = "application/json";
+        //                var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid token is missing or invalid");
+        //                await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
+        //            },
+        //            OnForbidden = async context =>
+        //            {
+        //                // This is invoked for 403 Forbidden response (when authenticated bit not authorized)
+        //                context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+        //                context.Response.ContentType = "application/json";
+        //                var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid access token is missing or invalid");
+        //                await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
+        //            }
 
-                };
-                // ---- End of event block
-            });
+        //        };
+        //        // ---- End of event block
+        //    });
 
 
         services.AddScoped<IIdentityService, IdentityService>();
