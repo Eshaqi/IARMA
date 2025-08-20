@@ -1,4 +1,5 @@
 ﻿
+using IARMA.Application.Common.Interfaces;
 using IARMA.Domain.Identity;
 using IARMA.Persistence.Data;
 using Microsoft.AspNetCore.Identity;
@@ -15,6 +16,10 @@ namespace IARMA.Persistence
             //Register EF Core DBContext
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+            // Register IApplicationDbContext for clean architecture
+            services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+
             //Add Identity with EF Core
             services.AddIdentity<ApplicationUser, ApplicationRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
 
