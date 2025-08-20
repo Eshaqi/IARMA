@@ -18,12 +18,16 @@ public class SignInCommandHandler : IRequestHandler<SignInCommand, LoginResponse
     private readonly IJWTTokenGenerator _jwtTokenGenerator;
     private readonly IAuthService _authService;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IApplicationDbContext _dbContext;
+    private readonly IHttpRequestContext _requestContext;
 
-    public SignInCommandHandler(IJWTTokenGenerator jwtTokenGenerator, IAuthService authService, UserManager<ApplicationUser> userManager)
+    public SignInCommandHandler(IJWTTokenGenerator jwtTokenGenerator, IAuthService authService, UserManager<ApplicationUser> userManager, IApplicationDbContext dbContext, IHttpRequestContext requestContext)
     {
         _jwtTokenGenerator = jwtTokenGenerator;
         _authService = authService;
         _userManager = userManager;
+        _dbContext = dbContext;
+        _requestContext = requestContext;
     }
 
     public async Task<LoginResponseDto> Handle(SignInCommand request, CancellationToken cancellationToken)
@@ -44,15 +48,26 @@ public class SignInCommandHandler : IRequestHandler<SignInCommand, LoginResponse
 
         // Get roles
         var roles = await _userManager.GetRolesAsync(user);
+
+
         // Generate JWT Token
-        var token = _jwtTokenGenerator.GenerateToken(new UserTokenDetails(user.Id, user.UserName!, roles));
+        var accessToken = _jwtTokenGenerator.GenerateToken(new UserTokenDetails(user.Id, user.UserName!, roles));
+
+        // Generate Refresh Token
+        var refreshToken = _jwtTokenGenerator.GenerateRefreshToken(_requestContext.ClientIp);
+        //TODOL pass real client IP from Controller
+
+        user.RefreshTokens.Add(refreshToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         //Return the response DTO
         return new LoginResponseDto
         {
             UserId = user.Id,
             Name = request.UserName ?? user.Email ?? string.Empty,
-            Token = token,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken.Token,
         };
     }
+
 }

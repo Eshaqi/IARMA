@@ -1,11 +1,13 @@
 ﻿
 using IARMA.Application.Common.Interfaces;
 using IARMA.Application.DTOs;
+using IARMA.Domain.Entity;
 using IARMA.Infrastructure.Authentication;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace IARMA.Infrastructure.Services;
@@ -27,7 +29,7 @@ public class JwtTokenGenerator : IJWTTokenGenerator
 
         var claims = new List<Claim>()
         {
-            new Claim(JwtRegisteredClaimNames.Sub,userDetails.UserName),
+            new Claim(JwtRegisteredClaimNames.Sub,userDetails.UserId),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
             new Claim(ClaimTypes.Name, userDetails.UserName),
@@ -40,10 +42,22 @@ public class JwtTokenGenerator : IJWTTokenGenerator
             issuer: _jwtSettings.Issuer,
             audience: _jwtSettings.Audience,
             claims: claims,
-            expires: DateTime.Now.AddMinutes(_jwtSettings.ExpiryInMinutes),
+            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpiryInMinutes),
             signingCredentials: signingCredential
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    public RefreshToken GenerateRefreshToken(string ipAddress)
+    {
+
+        return new RefreshToken
+        {
+            Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+            Expires = DateTime.UtcNow.AddDays(7),
+            Created = DateTime.UtcNow,
+            CreatedByIp = ipAddress,
+        };
     }
 }

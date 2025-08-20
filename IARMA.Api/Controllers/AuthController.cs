@@ -2,6 +2,7 @@
 using IARMA.Application.Features.Auth;
 using IARMA.Application.Features.Users.Commands.Create;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IARMA.Api.Controllers;
@@ -28,9 +29,27 @@ public class AuthController : ControllerBase
 
     [HttpPost("sign-in")]
     [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Login([FromBody] SignInCommand command)
+    public async Task<IActionResult> Login([FromBody] SignInCommand command, CancellationToken cancellationToken)
     {
-        return Ok(await _mediator.Send(command));
+        var result = await _mediator.Send(command, cancellationToken);
+        return Ok(result);
+    }
+
+    [Authorize]
+    [HttpPost("sign-out")]
+    public async Task<IActionResult> SignOut([FromBody] SignOutCommand command, CancellationToken ct)
+    {
+        // Body: { "refreshToken": "..." }
+        await _mediator.Send(command, ct);
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpPost("sign-out-all")]
+    public async Task<IActionResult> SignOutAll(CancellationToken ct)
+    {
+        await _mediator.Send(new SignOutAllCommand(), ct);
+        return NoContent();
     }
 
 }

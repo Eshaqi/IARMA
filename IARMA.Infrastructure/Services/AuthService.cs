@@ -1,13 +1,6 @@
-﻿
-
-using IARMA.Application.Common.Exceptions;
-using IARMA.Application.Common.Interfaces;
-using IARMA.Application.DTOs;
+﻿using IARMA.Application.Common.Interfaces;
 using IARMA.Domain.Identity;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using System.IdentityModel.Tokens.Jwt;
 
 namespace IARMA.Infrastructure.Services;
 
@@ -26,6 +19,12 @@ public class AuthService : IAuthService
     {
         var result = await _signInManager.PasswordSignInAsync(username, password, true, false);
         return result.Succeeded;
+    }
+
+    public Task SignOutAsync()
+    {
+        // If you aren't using Identity cookies, this is effectively a no-op.
+        return _signInManager.SignOutAsync();
     }
 
 }
