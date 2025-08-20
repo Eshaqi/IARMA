@@ -27,6 +27,7 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    [AllowAnonymous]
     [HttpPost("sign-in")]
     [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Login([FromBody] SignInCommand command, CancellationToken cancellationToken)
@@ -39,17 +40,20 @@ public class AuthController : ControllerBase
     [HttpPost("sign-out")]
     public async Task<IActionResult> SignOut([FromBody] SignOutCommand command, CancellationToken ct)
     {
-        // Body: { "refreshToken": "..." }
         await _mediator.Send(command, ct);
         return NoContent();
     }
 
-    [Authorize]
-    [HttpPost("sign-out-all")]
-    public async Task<IActionResult> SignOutAll(CancellationToken ct)
+    [AllowAnonymous]
+    [HttpPost("refresh-token")]
+    [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenCommand command, CancellationToken ct)
     {
-        await _mediator.Send(new SignOutAllCommand(), ct);
-        return NoContent();
+        var result = await _mediator.Send(
+            new RefreshTokenCommand { RefreshToken = command.RefreshToken }, ct);
+
+        return Ok(result);
     }
+
 
 }

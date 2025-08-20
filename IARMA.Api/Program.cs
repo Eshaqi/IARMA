@@ -45,22 +45,36 @@ builder.Services.AddAuthentication(options =>
     // ----- Add this Event block
     options.Events = new JwtBearerEvents
     {
+        OnAuthenticationFailed = context =>
+        {
+            if (context.Exception is SecurityTokenExpiredException)
+            {
+                context.Response.Headers.Append("Token-Expired", "true");
+            }
+            return Task.CompletedTask;
+        },
         OnChallenge = async context =>
         {
             // This is invoked for 401 unauthorized response
             context.HandleResponse();
             context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
             context.Response.ContentType = "application/json";
-            var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid token is missing or invalid");
-            await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new
+            {
+                error = "unauthorized",
+                message = "Authentication is required, a valid token is missing or invalid"
+            }));
         },
         OnForbidden = async context =>
         {
             // This is invoked for 403 Forbidden response (when authenticated bit not authorized)
             context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
             context.Response.ContentType = "application/json";
-            var errorDetails = new UnauthorizedAccessException("Authentication is required, a valid access token is missing or invalid");
-            await context.Response.WriteAsync(JsonSerializer.Serialize(errorDetails));
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new
+            {
+                error = "forbidden",
+                message = "You are authenticated but not authorized to access this resource"
+            }));
         }
 
     };
