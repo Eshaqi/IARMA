@@ -1,5 +1,4 @@
-﻿using IARMA.Application.Features.Users.Commands.Create;
-using IARMA.Application.Features.Users.Commands.Delete;
+﻿using IARMA.Application.Features.Users.Commands.Delete;
 using IARMA.Application.Features.Users.Commands.Update;
 using IARMA.Application.Features.Users.Queries;
 using MediatR;

@@ -2,7 +2,6 @@
 using IARMA.Application.Features.AdminUser.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IARMA.Api.Controllers
