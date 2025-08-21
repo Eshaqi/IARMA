@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         {
             cfg.AddProfile<UserProfile>();
             cfg.AddProfile<AdminUserProfile>();
+            cfg.AddProfile<RoleProfile>();
         });
 
         return services;
