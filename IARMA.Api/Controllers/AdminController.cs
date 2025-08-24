@@ -1,4 +1,6 @@
 ﻿using IARMA.Application.DTOs;
+using IARMA.Application.Features.AdminUser.Command.AssignUserRoles;
+using IARMA.Application.Features.AdminUser.Command.UpdateUserRoles;
 using IARMA.Application.Features.AdminUser.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -36,6 +38,22 @@ namespace IARMA.Api.Controllers
         public async Task<IActionResult> GetUserDetails(string userId)
         {
             var result = await _mediator.Send(new GetUserDetailsByIdQuery() { UserId = userId });
+            return Ok(result);
+        }
+
+        [HttpPost("assign-roles")]
+        [ProducesDefaultResponseType(typeof(int))]
+        public async Task<IActionResult> AssignRoles(AssignUserRolesCommand command)
+        {
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+
+        [HttpPut("update-user-roles")]
+        [ProducesDefaultResponseType(typeof(int))]
+        public async Task<IActionResult> UpdateUserRoles(UpdateUserRolesCommand command)
+        {
+            var result = await _mediator.Send(command);
             return Ok(result);
         }
     }
