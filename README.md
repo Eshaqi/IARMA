@@ -1,13 +1,17 @@
-﻿# Identity & Role Management API
+﻿# 🛍️ PWMI – Product with Multiple Images API
 
-A **personal practice project** built with **ASP.NET Core** following **Clean Architecture principles**, implementing **CQRS with MediatR**, **AutoMapper**, and **Entity Framework Core**.  
+[![.NET](https://img.shields.io/badge/.NET%209-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![Database: SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/en-us/sql-server)
+
+**IARMA** is a Web API built with **ASP.NET Core 9** following the **Clean Architecture principles**, implementing **CQRS with MediatR**, **AutoMapper**, and **Entity Framework Core**.  
 
 This API provides a foundation for **user authentication**, **authorization**, and **role-based access control (RBAC)**.  
 It is intended as an **educational project** and a **portfolio reference** — anyone can use it for learning purposes.
 
 ---
 
-## ✨ Features
+## 🚀 Features
 
 - **User Authentication**
   - Register new users
@@ -66,4 +70,4 @@ src/
  ├── IARMA.Application     
  ├── IARMA.Domain          
  ├── IARMA.Infrastructure  
- ├── IARMA.Persistence     
+ ├── IARMA.Persistence 
