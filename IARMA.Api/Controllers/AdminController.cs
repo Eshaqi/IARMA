@@ -56,5 +56,21 @@ namespace IARMA.Api.Controllers
             var result = await _mediator.Send(command);
             return Ok(result);
         }
+
+        [HttpGet("{userId}/roles")]
+        [ProducesResponseType(typeof(UserRolesDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetUserRoles(string userId)
+        {
+            var result = await _mediator.Send(new GetUserRoleQuery { UserId = userId });
+            return Ok(result);
+        }
+
+        [HttpGet("{userId}/is-in-role/{role}")]
+        [ProducesResponseType(typeof(UserInRoleDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> IsInRole(string userId, string role)
+        {
+            var result = await _mediator.Send(new IsInRoleQuery { UserId = userId, Role = role });
+            return Ok(result);
+        }
     }
 }

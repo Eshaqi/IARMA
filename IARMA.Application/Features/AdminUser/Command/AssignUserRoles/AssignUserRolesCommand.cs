@@ -1,27 +1,34 @@
-﻿using IARMA.Application.Common.Interfaces;
+﻿using AutoMapper;
+using IARMA.Application.Common.Interfaces;
+using IARMA.Application.DTOs;
 using MediatR;
 
 namespace IARMA.Application.Features.AdminUser.Command.AssignUserRoles;
 
-public class AssignUserRolesCommand : IRequest<int>
+public class AssignUserRolesCommand : IRequest<UserRoleOperationResultDto>
 {
     public string UserName { get; set; } = default!;
     public IList<string> Roles { get; set; } = new List<string>();
 }
 
-public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesCommand, int>
+public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesCommand, UserRoleOperationResultDto>
 {
     private readonly IAdminUserService _adminUserService;
+    private readonly IMapper _mapper;
 
-    public AssignUserRolesCommandHandler(IAdminUserService adminUserService)
+    public AssignUserRolesCommandHandler(IAdminUserService adminUserService, IMapper mapper)
     {
         _adminUserService = adminUserService;
+        _mapper = mapper;
     }
 
-    public async Task<int> Handle(AssignUserRolesCommand request, CancellationToken cancellationToken)
+    public async Task<UserRoleOperationResultDto> Handle(AssignUserRolesCommand request, CancellationToken cancellationToken)
     {
         var result = await _adminUserService.AssignUserToRole(request.UserName, request.Roles);
-        return result ? 1 : 0;
+
+        var dto = _mapper.Map<UserRoleOperationResultDto>(request);
+        dto.Success = result;
+        return dto;
     }
 }
 
