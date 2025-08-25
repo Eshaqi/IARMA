@@ -1,4 +1,4 @@
-﻿# 🛍️ PWMI – Product with Multiple Images API
+﻿# Identity & Role Management API
 
 [![.NET](https://img.shields.io/badge/.NET%209-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
