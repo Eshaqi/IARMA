@@ -25,10 +25,11 @@ It is intended as an **educational project** and a **portfolio reference** — a
 
 - **Clean Architecture**
   - Separation of concerns into layers:
-    - **Domain** (Entities, core logic)
-    - **Application** (CQRS, business rules, DTOs, validation)
-    - **Infrastructure** (EF Core, Identity, persistence)
-    - **API** (Controllers, middleware, DI)
+    - **API** 
+    - **Application** 
+    - **Domain** 
+    - **Infrastructure**
+    - **Persistence**
 
 - **CQRS with MediatR**
   - Command/Query separation
