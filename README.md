@@ -54,10 +54,10 @@ It is intended as an **educational project** and a **portfolio reference** — a
 
 ## 🚀 Getting Started
 
-### 1. Clone the Repository
-### 2. Configure your SQL connection (appsettings.json) (note: if the appsettings.json is missing create your own appsettings.json file)
-### 3. Run database migrations and update database
-### 4. Run the API
+1. Clone the Repository
+2. Configure your SQL connection (appsettings.json) (note: if the appsettings.json is missing create your own appsettings.json file)
+3. Run database migrations and update database
+4. Run the API
 
 📂 Project Structure:
 
